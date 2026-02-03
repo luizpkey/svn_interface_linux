@@ -1,0 +1,170 @@
+import { Button, GroupBox,VerticalBox, HorizontalBox, LineEdit, TextEdit, ListView, StandardButton, ScrollView } from "std-widgets.slint";
+
+export component SvnInterface inherits Window {
+    title: "SVN Manager";
+    preferred-width: 800px;
+    preferred-height: 600px;
+
+    in-out property <string> current-path: ".";
+    in-out property <string> output-text: "";
+    in-out property <string> commit-message: "";
+    in-out property <string> file-to-add: "";
+    
+    callback execute-status();
+    callback execute-update();
+    callback execute-commit(string);
+    callback execute-add(string);
+    callback execute-diff();
+    callback execute-log();
+    callback execute-info();
+    callback execute-checkout(string, string);
+    callback clear-output();
+
+    VerticalBox {
+        padding: 10px;
+        spacing: 10px;
+
+        // Header
+        HorizontalBox {
+            alignment: center;
+            Text {
+                text: "🔧 SVN Manager";
+                font-size: 24px;
+                font-weight: 700;
+            }
+        }
+
+        // Path info
+        HorizontalBox {
+            spacing: 5px;
+            Text {
+                text: "Diretório:";
+                vertical-alignment: center;
+            }
+            Text {
+                text: current-path;
+                vertical-alignment: center;
+                color: #3498db;
+            }
+        }
+
+        // Buttons Panel
+        HorizontalBox {
+            spacing: 10px;
+            
+            Button {
+                text: "📊 Status";
+                clicked => {
+                    root.execute-status();
+                }
+            }
+            
+            Button {
+                text: "⬇️ Update";
+                clicked => {
+                    root.execute-update();
+                }
+            }
+            
+            Button {
+                text: "📝 Diff";
+                clicked => {
+                    root.execute-diff();
+                }
+            }
+            
+            Button {
+                text: "📜 Log";
+                clicked => {
+                    root.execute-log();
+                }
+            }
+            
+            Button {
+                text: "ℹ️ Info";
+                clicked => {
+                    root.execute-info();
+                }
+            }
+        }
+
+        // Commit section
+        GroupBox {
+            title: "Commit";
+            
+            VerticalBox {
+                spacing: 5px;
+                
+                HorizontalBox {
+                    spacing: 5px;
+                    Text {
+                        text: "Mensagem:";
+                        vertical-alignment: center;
+                    }
+                    LineEdit {
+                        placeholder-text: "Digite a mensagem do commit...";
+                        text <=> commit-message;
+                    }
+                    Button {
+                        text: "✅ Commit";
+                        enabled: commit-message != "";
+                        clicked => {
+                            root.execute-commit(commit-message);
+                            commit-message = "";
+                        }
+                    }
+                }
+            }
+        }
+
+        // Add file section
+        GroupBox {
+            title: "Adicionar Arquivo";
+            
+            HorizontalBox {
+                spacing: 5px;
+                Text {
+                    text: "Arquivo:";
+                    vertical-alignment: center;
+                }
+                LineEdit {
+                    placeholder-text: "Digite o caminho do arquivo...";
+                    text <=> file-to-add;
+                }
+                Button {
+                    text: "➕ Add";
+                    enabled: file-to-add != "";
+                    clicked => {
+                        root.execute-add(file-to-add);
+                        file-to-add = "";
+                    }
+                }
+            }
+        }
+
+        // Output section
+        GroupBox {
+            title: "Output";
+            
+            VerticalBox {
+                spacing: 5px;
+                
+                TextEdit {
+                    text <=> output-text;
+                    read-only: true;
+                    preferred-height: 300px;
+                }
+                
+                HorizontalBox {
+                    alignment: end;
+                    Button {
+                        text: "🗑️ Limpar";
+                        clicked => {
+                            root.clear-output();
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
